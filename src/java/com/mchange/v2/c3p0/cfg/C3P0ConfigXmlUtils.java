@@ -144,6 +144,15 @@ public final class C3P0ConfigXmlUtils
     public static C3P0Config extractXmlConfigFromInputStream(InputStream is) throws Exception
     {
         DocumentBuilderFactory fact = DocumentBuilderFactory.newInstance();
+
+        // Mitigate XXE (CVE-2018-20433 / GHSA-q485-j897-qc27)
+        fact.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        fact.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        fact.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        fact.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        fact.setXIncludeAware(false);
+        fact.setExpandEntityReferences(false);
+
         DocumentBuilder db = fact.newDocumentBuilder();
         Document doc = db.parse( is );
 
